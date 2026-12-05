@@ -1,0 +1,30 @@
+{
+  "name": "task-forest",
+  "version": "1.0.0",
+  "description": "Obsidian task tree: collect checkbox tasks into a tree, manage status, tags, dates and people.",
+  "main": "main.js",
+  "scripts": {
+    "dev": "node esbuild.config.mjs --watch",
+    "build": "tsc --noEmit && node esbuild.config.mjs production",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "preview": "node preview/build.mjs",
+    "package": "tsc --noEmit && node scripts/package.mjs"
+  },
+  "keywords": [
+    "obsidian",
+    "tasks",
+    "plugin"
+  ],
+  "license": "MIT",
+  "devDependencies": {
+    "@types/node": "^24.10.0",
+    "builtin-modules": "^4.0.0",
+    "esbuild": "^0.28.2",
+    "jsdom": "^31.0.1",
+    "obsidian": "^1.16.0",
+    "typescript": "^5.9.3",
+    "vitest": "^3.2.4"
+  }
+}

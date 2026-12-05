@@ -1,0 +1,109 @@
+:root {
+  color-scheme: light;
+  --font-text: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", Arial, sans-serif;
+  --font-interface: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", Arial, sans-serif;
+  --font-monospace: "SF Mono", "JetBrains Mono", Menlo, monospace;
+  --text-normal: #2c2b27;
+  --text-muted: #6f6b61;
+  --text-faint: #969186;
+  --text-accent: #3f7f68;
+  --text-error: #c45151;
+  --background-primary: #fdfcf8;
+  --background-primary-alt: #faf8f2;
+  --background-secondary: #f4f1e9;
+  --background-secondary-alt: #eeeae0;
+  --background-modifier-border: #e4dfd3;
+  --background-modifier-border-hover: #d6d0c2;
+  --background-modifier-hover: #ece8de;
+  --interactive-accent: #3f9468;
+  --interactive-accent-hover: #357c57;
+  --radius-s: 6px;
+  --radius-m: 8px;
+  --radius-l: 10px;
+}
+
+body.theme-dark {
+  color-scheme: dark;
+  --text-normal: #e8e5dc;
+  --text-muted: #a5a196;
+  --text-faint: #77746b;
+  --text-accent: #7bbf9e;
+  --background-primary: #1e1f1c;
+  --background-primary-alt: #22231f;
+  --background-secondary: #262823;
+  --background-secondary-alt: #2b2d27;
+  --background-modifier-border: #35372f;
+  --background-modifier-border-hover: #45483e;
+  --background-modifier-hover: #2d302a;
+  --interactive-accent: #57b98a;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+  background: #e9e6df;
+  font-family: var(--font-interface);
+  -webkit-font-smoothing: antialiased;
+}
+
+body.theme-dark {
+  background: #141513;
+}
+
+.preview-stage {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 34px;
+}
+
+.preview-window {
+  width: 1120px;
+  height: 820px;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid #d9d4c8;
+  background: var(--background-primary);
+  box-shadow:
+    0 24px 70px rgba(40, 36, 28, 0.18),
+    0 2px 8px rgba(40, 36, 28, 0.08);
+}
+
+body.theme-dark .preview-window {
+  border-color: #34362f;
+  box-shadow:
+    0 24px 70px rgba(0, 0, 0, 0.55),
+    0 2px 8px rgba(0, 0, 0, 0.4);
+}
+
+.preview-window.is-mobile {
+  width: 430px;
+  height: 840px;
+}
+
+.preview-window > .task-forest-view {
+  height: 100%;
+}
+
+.preview-window input,
+.preview-window select,
+.preview-window button {
+  font-family: inherit;
+}
+
+.preview-window select option {
+  background: var(--background-primary);
+  color: var(--text-normal);
+}
+
+@media (max-width: 1250px) {
+  .preview-window {
+    width: calc(100vw - 48px);
+  }
+}
