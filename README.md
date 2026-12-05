@@ -1,200 +1,203 @@
-# Task Forest · 任务树
+# Task Forest
 
-一个把整个 Obsidian 仓库里的复选框任务收集成一棵树的插件。它支持进行中 / 完成 / 取消三种状态、自动写入更新时间、按文件夹 / 文件 / 人物 / 标签 / 状态分组，并能在启动时作为首页打开。
+Task Forest collects every checkbox task in your vault into a single tree. It understands three non-todo states, writes an updated timestamp whenever a task changes, groups tasks by folder, file, person, tag or state, and can open itself as a home page on startup.
 
-![任务树 · 文件夹分组](docs/task-tree.png)
+![Task Forest grouped by folder](docs/task-tree.png)
 
-## 功能
+## Features
 
-- **全库收集**：扫描所有 Markdown 笔记中的 `- [ ]` 任务，保留文件、标题和缩进层级。
-- **四种状态**：待办、进行中、完成、取消；可直接在任务树里勾选或右键切换。
-- **更新时间**：状态改变时在行尾写入 `🕒 2026-12-05 18:07`，自动替换旧时间戳，并保留 `^block-id`。
-- **树形视图**：文件夹 → 文件 → 标题 → 任务 → 子任务，均可折叠；显示每个节点的未完成 / 总数。
-- **元数据呈现**：标签、`@人物`、日期、`[[双链]]` 会渲染成带颜色的胶囊；逾期任务、今日到期任务有专门标记。
-- **多种分组**：按文件夹、文件、人物、标签或状态组织任务；点击标签 / 人物可以立即筛选。
-- **可调行距**：设置 → Task Forest → 视图与排版 → “任务行距”，可在 0.8–2.0 之间单独调整任务树的行距，不影响笔记正文。
-- **红色提醒**：未完成任务可按“临近截止”或“最近更新”在 N 天内标红；默认临近截止 3 天，设置中可切换依据和 1–30 天的范围。
-- **路径底纹**：文件夹路径行支持浅色底纹，默认浅蓝色 `#e8f2ff`；设置 → Task Forest → 视图与排版 → “文件夹路径底纹”可用取色器自定义或关闭。
-- **首页体验**：启动时自动打开并固定任务树标签页；也可以随时从左侧 ribbon 或命令面板打开。
-- **扫描管理**：既可以设置要包含的文件夹，也可以设置排除文件夹（默认排除 `.trash`），并按“完成 / 取消后保留多少天”隐藏旧任务。
-- **纯本地**：不联网，不上传笔记；所有状态修改直接写回原 Markdown，并在写入前核对原行是否仍然一致。
+- **Vault-wide collection**: scans every Markdown note for `- [ ]` tasks and keeps their file, heading and indentation hierarchy.
+- **Four states**: todo, in progress, done and cancelled — switch them from the tree, the context menu or a command.
+- **Update timestamps**: when a state changes, `🕒 2026-12-05 18:07` is appended to the line, replacing the previous timestamp and preserving a trailing `^block-id`.
+- **Tree view**: folder → file → heading → task → subtask, all collapsible, with open/total counts on every node.
+- **Metadata rendering**: tags, `@people`, dates and `[[wikilinks]]` become coloured pills; overdue and due-today tasks get their own markers.
+- **Grouping**: by folder, file, person, tag or state; clicking a tag or a person filters the tree instantly.
+- **Adjustable row spacing**: Settings → Task Forest → Layout → "Task row spacing" changes the tree spacing between 0.8 and 2.0 without touching note text.
+- **Red reminders**: unfinished tasks can be flagged in red within N days, by due date or by last update (default: due within 3 days).
+- **Path tinting**: folder path rows can use a light tint (default `#e8f2ff`), pick a colour or turn it off in Settings.
+- **Home page**: opens and pins the task tree tab on startup; it can also be opened any time from the ribbon or the command palette.
+- **Scan management**: include folders, exclude folders (default `.trash`) and hide tasks finished more than N days ago.
+- **Fully local**: no network access and no uploads; edits go straight back to the source Markdown after the plugin checks that the line is unchanged.
 
-## 截图
+## Screenshots
 
-| 人物分组 | 管理与归档 |
+| Grouped by person | Management and archiving |
 | --- | --- |
-| ![人物分组](docs/task-tree-person.png) | ![管理面板](docs/task-tree-manage.png) |
+| ![Grouped by person](docs/task-tree-person.png) | ![Management panel](docs/task-tree-manage.png) |
 
-| 深色模式 | 移动端 |
+| Dark mode | Mobile |
 | --- | --- |
-| ![深色模式](docs/task-tree-dark.png) | ![移动端](docs/task-tree-mobile.png) |
+| ![Dark mode](docs/task-tree-dark.png) | ![Mobile](docs/task-tree-mobile.png) |
 
-## 任务语法
+## Task syntax
 
 ```markdown
-- [ ] 写一份方案 #工作 @张三 📅 2026-12-12
-- [...] 正在推进的事情 ⏳ 2026-12-10
-- [/] 这次不做了
-- [x] 已经完成的事情 🕒 2026-12-01 10:00
-  - [ ] 子任务可以继续嵌套
+- [ ] Draft a proposal #work @alice 📅 2026-12-12
+- [...] Something in progress ⏳ 2026-12-10
+- [/] Dropping this one
+- [x] Finished already 🕒 2026-12-01 10:00
+  - [ ] Subtasks can nest further
 ```
 
-### 状态标记
+### Status markers
 
-| 写法 | 含义 | 说明 |
+| Markdown | Meaning | Notes |
 | --- | --- | --- |
-| `- [ ]` | 待办 | 始终使用空格 |
-| `- [x]` | 完成 | 同时识别 `[X]`、`[✓]` |
-| `- [/]` | 取消 | 同时识别 `[-]`（注意：本插件按需求把 `/` 定义为取消） |
-| `- [...]` | 进行中 | 同时识别 `[>]`、`[…]` |
+| `- [ ]` | Todo | Always a space |
+| `- [x]` | Done | `[X]` and `[✓]` are accepted too |
+| `- [/]` | Cancelled | `[-]` is accepted too (this plugin defines `/` as cancelled) |
+| `- [...]` | In progress | `[>]` and `[…]` are accepted too |
 
-未勾选始终是 `[ ]`。进行中、完成、取消的标记可以在设置里改成别的字符（1–3 个字符），但插件保留上述别名的语义，避免既有笔记失效。
+An unchecked task is always `[ ]`. The in-progress, done and cancelled markers can be changed in Settings (1–3 characters), but the aliases above keep their meaning so existing notes keep working.
 
-### 元数据
+### Metadata
 
-| 写法 | 呈现 |
+| Syntax | Rendering |
 | --- | --- |
-| `#工作` / `#project/alpha` | 彩色标签胶囊，点击按标签（含子标签）筛选 |
-| `@张三` / `@alice` | 人物头像胶囊，点击按人物筛选 |
-| `[[设计系统]]` | 链接胶囊，点击打开对应笔记 |
-| `📅 2026-12-12` / `due:2026-12-12` | 截止日期；今天、明天、逾期会高亮 |
-| `⏳ 2026-12-10` / `scheduled:` | 计划日期 |
-| `🛫 2026-12-01` / `start:` | 开始日期 |
-| `✅ 2026-12-01` / `❌ 2026-12-02` | 完成 / 取消日期，可作为归档时间的兜底 |
-| `2026-12-05` | 普通日期胶囊 |
-| `🕒 2026-12-05 18:07` | 插件维护的更新时间，不在标题里显示，显示在任务行右侧 |
+| `#work` / `#project/alpha` | Coloured tag pill; click to filter by tag, including sub-tags |
+| `@alice` / `@张三` | Person pill with initials; click to filter by person |
+| `[[Design system]]` | Link pill; click to open the note |
+| `📅 2026-12-12` / `due:2026-12-12` | Due date; today, tomorrow and overdue are highlighted |
+| `⏳ 2026-12-10` / `scheduled:` | Scheduled date |
+| `🛫 2026-12-01` / `start:` | Start date |
+| `✅ 2026-12-01` / `❌ 2026-12-02` | Done / cancelled date, used as an archive-time fallback |
+| `2026-12-05` | Plain date pill |
+| `🕒 2026-12-05 18:07` | Timestamp maintained by the plugin; hidden from the title and shown at the end of the row |
 
-标签、日期和人物都支持中文；日期统一使用 `YYYY-MM-DD`，也接受 `/` 分隔。
+Tags, dates and people may be written in Chinese. Dates use `YYYY-MM-DD` and also accept `/` as the separator.
 
-### 更新时间
+### Update timestamp
 
-在任务树中改变任务状态，或使用右键菜单 / 命令时，插件会：
+When you change a task's state in the tree, through the context menu or through a command, the plugin:
 
-1. 替换状态方括号里的字符；
-2. 删除行尾已有的旧时间戳；
-3. 在行尾追加新的 `前缀 + 时间`；
-4. 如果行尾有 `^block-id`，把时间戳放在块引用之前。
+1. replaces the character inside the checkbox brackets;
+2. removes an existing timestamp at the end of the line;
+3. appends the new `prefix + time` at the end of the line;
+4. keeps a trailing `^block-id` after the timestamp.
 
-时间前缀和格式可以在设置中修改，默认是 `🕒` 与 `YYYY-MM-DD HH:mm`。归档判断优先使用这个时间戳；没有时间戳时，会回退到 `✅` / `❌` 日期。
+The prefix and format are configurable; the defaults are `🕒` and `YYYY-MM-DD HH:mm`. Archiving uses this timestamp first and falls back to the `✅` / `❌` dates when it is missing.
 
-## 视图
+## Views
 
-顶部的分组选择器支持：
+The group selector at the top supports:
 
-- **文件夹**：默认视图，保留目录层级、文件标题和任务缩进；没有直属任务文件的空目录不会单独占一行，路径会并到有数据的子目录，例如 `Clients / Acme / 2026`。
-- **路径压缩**：文件夹、文件、标题中“每层只有一个子节点”的连续单链会合并成一行，例如 `工具收集 / vibe coding工具 / claude-skills-research / 调研报告 / 库研究指南`。空文件夹分叉时父路径会分发给各分支；文件 / 标题链遇到多个分支或直接任务时停止合并。
-- **文件**：按笔记平铺；文件内部“每层只有一个标题”的连续标题链也会合并成一行路径。
-- **人物**：按 `@人物` 聚合；一个任务可以有多个负责人，会出现在多个人物下。
-- **标签**：按标签聚合，未打标签的任务进入“无标签”。
-- **状态**：按待办 / 进行中 / 完成 / 取消聚合。
+- **Folder**: the default view, keeping the directory hierarchy, file headings and task indentation. Folders with no direct tasks do not get their own row; their path is folded into the child folder that has data, for example `Clients / Acme / 2026`.
+- **Path compression**: consecutive single-child chains in folders, files and headings collapse into one row, for example `Toolbox / vibe coding tools / claude-skills-research / research / library guide`. When empty folders branch, the parent path is distributed to each branch; file and heading chains stop merging at a branch or at a direct task.
+- **File**: a flat list of notes; single-child heading chains inside a file also collapse into one path row.
+- **Person**: grouped by `@person`; a task with several assignees appears under each of them.
+- **Tag**: grouped by tag; untagged tasks go to "No tag".
+- **State**: grouped by todo / in progress / done / cancelled.
 
-其他交互：
+Other interactions:
 
-- 点击任务前的复选框循环切换：待办 → 进行中 → 完成 → 取消 → 待办，每次切换都会更新时间戳。
-- 点击任务右键 / 行尾 `⋯` / 键盘 `M`：打开四状态菜单。
-- 点击任务标题：跳到源笔记对应行。
-- 点击文件行右侧按钮或双击文件行：打开文件。
-- 状态胶囊、搜索框、标签 / 人物胶囊：即时筛选。
-- 顶部圆环显示当前筛选范围内的完成率。
+- Clicking the checkbox cycles todo → in progress → done → cancelled → todo and updates the timestamp each time.
+- Right-click a task, click the trailing `⋯`, or press `M` to open the four-state menu.
+- Clicking a task title jumps to the matching line in the source note.
+- Clicking the button at the end of a file row, or double-clicking the row, opens the file.
+- State pills, the search box and tag/person pills filter instantly.
+- The ring at the top shows the completion rate inside the current filter.
 
-## 首页
+## Home page
 
-Obsidian 没有系统级的“首页”配置，因此插件提供等效行为：
+Obsidian has no system-level "home page", so the plugin provides the equivalent:
 
-- **启动时打开任务树**：工作区就绪后自动打开任务树。
-- **固定任务树标签页**：把标签页 pin 住，打开其他笔记时不会被替换。
-- 命令面板中的 **“打开任务树并固定为首页标签”** 会同时开启这两个设置。
-- 左侧 ribbon 的树形图标可以随时打开任务树。
+- **Open the task tree on startup**: opens the tree once the workspace is ready.
+- **Pin the task tree tab**: the tab stays pinned and is not replaced when you open other notes.
+- The **"Open task tree as pinned home tab"** command turns both settings on.
+- The tree icon in the left ribbon opens the tree at any time.
 
-如果关闭这两个设置，插件不会自动打开任何界面。
+With both settings off, the plugin never opens anything by itself.
 
-## 管理端
+## Management
 
-设置页和任务树内的“扫描与归档管理”面板都可以：
+Both the settings tab and the "Scan and archive" panel inside the tree let you:
 
-- 添加 / 移除**包含文件夹**：留空时扫描全库，设置后只读取这些文件夹及其子文件夹。
-- 添加 / 移除**排除文件夹**：排除始终优先，即使它在包含列表中也会被跳过；默认排除 `.trash`，Obsidian 配置目录也会自动跳过。
-- 开启**归档隐藏**，隐藏完成 / 取消超过 N 天的任务（1–3650 天）。
-- 选择是否同时隐藏没有更新时间的已结束任务。
+- add or remove **included folders**; leave it empty to scan the whole vault, otherwise only these folders and their subfolders are read.
+- add or remove **excluded folders**; exclusion always wins, even when a folder is also included. `.trash` is excluded by default and the Obsidian configuration folder is always skipped.
+- enable **archive hiding** to hide tasks finished or cancelled more than N days ago (1–3650).
+- choose whether to also hide finished tasks that have no timestamp.
 
-归档隐藏只影响任务树的显示，不会删除或修改笔记。包含 / 排除文件夹的修改会立即触发重新扫描。
+Archiving only affects what the tree shows; it never deletes or edits notes. Changing the included or excluded folders triggers a rescan immediately.
 
-## 安装
+## Installation
 
-### 从 Obsidian 社区插件库安装（审核通过后）
+### From the community directory (after approval)
 
-打开 **设置 → 第三方插件 → 浏览**，搜索 **Task Forest**，然后安装并启用。
+Open **Settings → Community plugins → Browse**, search for **Task Forest**, then install and enable it.
 
-### 从压缩包安装
+### From the zip
 
-1. 下载 / 解压 `task-forest-1.0.0.zip`，得到 `task-forest/` 文件夹，里面包含 `main.js`、`manifest.json`、`styles.css`（以及 `LICENSE`）。
-2. 把整个文件夹放到你的仓库：
+1. Download and unzip `task-forest-1.0.0.zip` to get a `task-forest/` folder containing `main.js`, `manifest.json`, `styles.css` and `LICENSE`.
+2. Put the folder into your vault:
 
    ```text
-   <你的仓库>/.obsidian/plugins/task-forest/
+   <your vault>/.obsidian/plugins/task-forest/
    ```
 
-3. 打开 Obsidian → 设置 → 第三方插件 → 关闭“安全模式” → 刷新已安装插件。
-4. 启用 **Task Forest**。
-5. 首次启动会自动打开任务树；如果不想自动打开，可在插件设置里关闭“启动时打开任务树”。
+3. In Obsidian, open Settings → Community plugins → turn off Restricted mode → reload installed plugins.
+4. Enable **Task Forest**.
+5. The tree opens on first start; turn off "Open task tree on startup" if you don't want that.
 
-移动端也支持。把同样的文件夹放到移动端仓库的 `.obsidian/plugins/task-forest/` 即可。
+Mobile is supported: put the same folder into the mobile vault's `.obsidian/plugins/task-forest/`.
 
-### 从源码构建
+### From source
 
 ```bash
 npm install
-npm run build       # 生成 main.js
-npm test            # 68 个单元 / 集成测试
+npm run build       # produces main.js
+npm test            # 68 unit and integration tests
 ```
 
-把 `main.js`、`manifest.json`、`styles.css` 复制到 `<仓库>/.obsidian/plugins/task-forest/`，然后在 Obsidian 中启用。
+Copy `main.js`, `manifest.json` and `styles.css` into `<vault>/.obsidian/plugins/task-forest/` and enable the plugin in Obsidian.
 
-### 生成发布包
+### Release package
 
 ```bash
-npm run build       # 生成生产版 main.js（无 sourcemap）
+npm run build       # production main.js, no source map
 npm run package     # dist/task-forest/ + dist/task-forest-1.0.0.zip
 ```
 
-发布到 Obsidian 社区目录的步骤见 [PUBLISHING.md](PUBLISHING.md)。
+See [PUBLISHING.md](PUBLISHING.md) for the steps that publish to the community directory.
 
-## 开发
+## Development
 
 ```bash
-npm run dev          # esbuild watch，生成 main.js
+npm run dev          # esbuild watch, builds main.js
 npm run typecheck    # tsc --noEmit
-npm test             # vitest：解析、写回、树、插件集成
-npm run preview      # 生成预览页，然后用浏览器打开 preview/index.html
+npm test             # vitest: parser, writeback, tree, plugin integration
+npm run preview      # builds the preview page; open preview/index.html
 ```
 
-`preview/index.html` 是一个独立的设计预览页，用真实的 `renderTree` 与 `styles.css` 渲染示例数据，支持 `?group=person`、`?manage=1`、`?dark=1`、`?mobile=1` 参数；它不参与插件构建。
+`preview/index.html` is a standalone design preview that renders sample data with the real `renderTree` and `styles.css`; it accepts `?group=person`, `?manage=1`, `?dark=1` and `?mobile=1`. It is not part of the plugin build.
 
-主要目录：
+Layout:
 
 ```text
 src/
-  parser.ts            任务行、元数据、标题与缩进解析
-  writeback.ts         状态改写与时间戳写回
-  scanner.ts           Obsidian 文件扫描与增量缓存
-  tree.ts              过滤、层级重建与多维度分组
-  ui/render-tree.ts    树 / 任务 / 胶囊的 DOM 渲染
-  view.ts              任务树视图（首页）
-  settings.ts          插件设置页
-  main.ts              插件入口、命令、编辑器菜单
-tests/                 解析、写回、树、Obsidian mock 集成测试
-preview/               独立视觉预览
+  parser.ts            task line, metadata, heading and indentation parsing
+  writeback.ts         state rewriting and timestamp writeback
+  scanner.ts           vault scanning and incremental cache
+  tree.ts              filtering, hierarchy rebuilding and grouping
+  ui/render-tree.ts    DOM rendering of trees, tasks and pills
+  view.ts              the task tree view (home page)
+  settings.ts          settings tab
+  main.ts              plugin entry, commands, editor menu
+tests/                 parser, writeback, tree and mocked-Obsidian integration tests
+preview/               standalone visual preview
 ```
 
-### 设计说明
+### Design notes
 
-- 任务行在写入前使用原始行文本做一致性校验：如果笔记在视图渲染后被修改，插件不会覆盖新内容，而是刷新并提示。
-- 过滤后的层级会**基于可见任务重建**：如果父任务被隐藏，匹配的子任务会被提升到最近的可见祖先，而不是跟着父任务一起消失。
-- 树视图只读取 Markdown 文本，不依赖 Obsidian Tasks 插件；`[/]` 的语义按本插件需求自定义，与 Obsidian Tasks 的约定不同。
-- 人物使用 `@名字`；如果希望把 `[[某人]]` 也当作人物，可在设置中开启“将 [[双链]] 识别为人物”。
-- 更新时间前缀修改后，旧前缀写下的时间戳不会被识别，建议保持默认 `🕒`，或在修改前手动迁移。
+- Before writing, the plugin re-checks the original line text: if the note changed after the view was rendered, it does not overwrite the newer content; it refreshes and tells you instead.
+- The filtered hierarchy is rebuilt from the visible tasks: if a parent is hidden, matching children are promoted to the nearest visible ancestor instead of disappearing with it.
+- The tree reads Markdown only and does not depend on the Tasks plugin; `/` means "cancelled" here, which differs from the Tasks convention.
+- People are written as `@name`; enable "Treat [[wikilinks]] as people" in Settings if you want `[[Alice]]` to count as a person too.
+- Changing the timestamp prefix makes older timestamps unreadable, so keep the default `🕒` or migrate them first.
+
+## Languages
+
+[English](README.md) | [简体中文](README.zh-CN.md)
 
 ## License
 
 MIT
-# tree-tasks
