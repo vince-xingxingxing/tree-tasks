@@ -220,7 +220,7 @@ export function buildFileTree(filePath: string, tasks: ParsedTask[]): TreeNode[]
 
     const scope = task.headings.map((heading) => heading.id).join("/");
     if (rootSets.get(scope)?.has(task.id)) {
-      const node = taskNode(task, childMaps.get(scope) ?? new Map());
+      const node = taskNode(task, childMaps.get(scope) ?? new Map<string, ParsedTask[]>());
       if (parent) parent.children.push(node);
       else rootTasks.push(node);
     }

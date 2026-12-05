@@ -234,7 +234,6 @@ export class TaskForestView extends ItemView {
     text(this.subtitleEl, "正在扫描你的库…");
 
     this.ringEl = el("div", "tf-ring", hero);
-    this.ringEl.style.setProperty("--tf-progress", "0%");
     const ringInner = el("div", "tf-ring-inner", this.ringEl);
     this.ringLabel = el("span", "tf-ring-label", ringInner);
     text(this.ringLabel, "0%");

@@ -127,7 +127,7 @@ Open **Settings → Community plugins → Browse**, search for **Task Forest**, 
 
 ### From the zip
 
-1. Download and unzip `task-forest-1.0.0.zip` to get a `task-forest/` folder containing `main.js`, `manifest.json`, `styles.css` and `LICENSE`.
+1. Download and unzip `task-forest-1.0.1.zip` to get a `task-forest/` folder containing `main.js`, `manifest.json`, `styles.css` and `LICENSE`.
 2. Put the folder into your vault:
 
    ```text
@@ -154,7 +154,7 @@ Copy `main.js`, `manifest.json` and `styles.css` into `<vault>/.obsidian/plugins
 
 ```bash
 npm run build       # production main.js, no source map
-npm run package     # dist/task-forest/ + dist/task-forest-1.0.0.zip
+npm run package     # dist/task-forest/ + dist/task-forest-1.0.1.zip
 ```
 
 See [PUBLISHING.md](PUBLISHING.md) for the steps that publish to the community directory.

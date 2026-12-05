@@ -2,7 +2,7 @@
    Task Forest — a quiet, ledger-like task tree for Obsidian
    ========================================================================== */
 
-.task-forest-view {
+.view-content.task-forest-view {
   --tf-todo: #7c8794;
   --tf-progress: #2f86d6;
   --tf-done: #3f9468;
@@ -15,7 +15,7 @@
   --tf-muted: var(--text-muted);
   --tf-faint: var(--text-faint);
   --tf-radius: 12px;
-  padding: 0 !important;
+  padding: 0;
   overflow: hidden;
   background: var(--background-primary);
   color: var(--text-normal);
@@ -126,6 +126,7 @@
 }
 
 .tf-ring {
+  --tf-progress: 0%;
   width: 56px;
   height: 56px;
   flex: none;
@@ -198,13 +199,13 @@
   height: 14px;
 }
 
-.tf-search-input {
+.tf-search-input.tf-search-input {
   flex: 1;
   min-width: 0;
   height: 100%;
-  border: 0 !important;
-  background: transparent !important;
-  box-shadow: none !important;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
   padding: 0;
   font-size: 12.8px;
   color: var(--text-normal);
@@ -267,11 +268,11 @@
   height: 14px;
 }
 
-.tf-select {
-  border: 0 !important;
-  background-color: transparent !important;
-  box-shadow: none !important;
-  padding: 0 16px 0 0 !important;
+.tf-select.tf-select {
+  border: 0;
+  background-color: transparent;
+  box-shadow: none;
+  padding: 0 16px 0 0;
   height: 100%;
   font-size: 12.5px;
   color: var(--text-normal);
@@ -959,12 +960,12 @@
   height: 15px;
 }
 
-.tf-node--folder > .tf-group-row .tf-node-icon {
+.tf-node--folder > .tf-group-row .tf-node-icon:not(.tf-node-icon--muted) {
   color: var(--tf-folder);
 }
 
 .tf-node-icon--muted {
-  color: var(--tf-faint) !important;
+  color: var(--tf-faint);
 }
 
 .tf-node-icon--tag {
@@ -1650,9 +1651,9 @@ button.tf-link:hover {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  background: transparent !important;
-  border: 0 !important;
-  padding: 0 !important;
+  background: transparent;
+  border: 0;
+  padding: 0;
   border-radius: 0;
 }
 
@@ -2038,9 +2039,9 @@ button.tf-link:hover {
   .task-forest-view *,
   .task-forest-view *::before,
   .task-forest-view *::after {
-    animation-duration: 0.001ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.001ms !important;
+    animation-duration: 0.001ms;
+    animation-iteration-count: 1;
+    transition-duration: 0.001ms;
   }
 }
 

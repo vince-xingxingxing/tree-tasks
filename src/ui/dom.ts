@@ -4,14 +4,14 @@ export function el<K extends keyof HTMLElementTagNameMap>(
   className?: string,
   parent?: HTMLElement | null,
 ): HTMLElementTagNameMap[K] {
-  const node = document.createElement(tag);
+  const node = createEl(tag);
   if (className) node.className = className;
   if (parent) parent.appendChild(node);
   return node;
 }
 
 export function text(parent: HTMLElement, value: string): Text {
-  const node = document.createTextNode(value);
+  const node = activeDocument.createTextNode(value);
   parent.appendChild(node);
   return node;
 }

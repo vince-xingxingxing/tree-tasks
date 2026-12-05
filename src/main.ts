@@ -343,7 +343,7 @@ export default class TaskForestPlugin extends Plugin {
         // Older Obsidian versions may not support pinning; the view still opens.
       }
     }
-    workspace.revealLeaf(leaf);
+    await workspace.revealLeaf(leaf);
   }
 
   notifyViews(): void {
@@ -431,7 +431,7 @@ export default class TaskForestPlugin extends Plugin {
     if (!(file instanceof TFile)) return;
     const leaf = this.markdownLeaf();
     await leaf.openFile(file);
-    this.app.workspace.revealLeaf(leaf);
+    await this.app.workspace.revealLeaf(leaf);
     const view = leaf.view;
     if (view instanceof MarkdownView) {
       const position = { line: task.line, ch: 0 };
@@ -446,7 +446,7 @@ export default class TaskForestPlugin extends Plugin {
     if (!(file instanceof TFile)) return;
     const leaf = this.markdownLeaf();
     await leaf.openFile(file);
-    this.app.workspace.revealLeaf(leaf);
+    await this.app.workspace.revealLeaf(leaf);
   }
 
   async openWikilink(target: string, sourcePath = ""): Promise<void> {

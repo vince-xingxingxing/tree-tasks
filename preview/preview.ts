@@ -6,6 +6,13 @@ import { renderTree } from "../src/ui/render-tree";
 import { DEFAULT_SETTINGS, GROUP_LABELS, STATUS_LABELS, STATUS_ORDER } from "../src/utils";
 import { el, text } from "../src/ui/dom";
 
+// The shared DOM helpers use Obsidian's globals; provide stand-ins in the
+// standalone preview page, which does not run inside Obsidian.
+const scope = globalThis as unknown as Record<string, unknown>;
+scope.activeDocument ??= document;
+scope.createEl ??= (tag: string) => document.createElement(tag);
+
+
 const DOCS: Record<string, string> = {
   "Projects/Website Redesign.md": `# 首页改版
 

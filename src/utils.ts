@@ -114,7 +114,7 @@ export function stripLeadingHash(tag: string): string {
 export function isPathExcluded(
   filePath: string,
   excludedFolders: string[],
-  configDir = ".obsidian",
+  configDir: string,
 ): boolean {
   const normalised = filePath.replace(/\\/g, "/").replace(/^\/+/, "");
   if (!normalised) return false;

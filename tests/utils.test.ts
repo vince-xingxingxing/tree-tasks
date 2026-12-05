@@ -26,9 +26,9 @@ describe("folder scope", () => {
   });
 
   it("always skips the Obsidian config directory", () => {
-    expect(isPathExcluded(".obsidian/plugins/x.md", [])).toBe(true);
-    expect(isPathExcluded(".trash/x.md", [".trash"])).toBe(true);
-    expect(isPathExcluded("Notes/x.md", [".trash"])).toBe(false);
+    expect(isPathExcluded(".obsidian/plugins/x.md", [], ".obsidian")).toBe(true);
+    expect(isPathExcluded(".trash/x.md", [".trash"], ".obsidian")).toBe(true);
+    expect(isPathExcluded("Notes/x.md", [".trash"], ".obsidian")).toBe(false);
   });
 });
 

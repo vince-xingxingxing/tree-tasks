@@ -221,7 +221,6 @@ export class TaskForestSettingTab extends PluginSettingTab {
         slider
           .setLimits(0.8, 2, 0.05)
           .setValue(this.plugin.settings.lineHeight)
-          .setDynamicTooltip()
           .onChange(async (value) => {
             await this.plugin.updateSettings({ lineHeight: value });
           });
@@ -282,7 +281,6 @@ export class TaskForestSettingTab extends PluginSettingTab {
         slider
           .setLimits(1, 30, 1)
           .setValue(this.plugin.settings.urgentDays)
-          .setDynamicTooltip()
           .onChange(async (value) => {
             await this.plugin.updateSettings({
               urgentDays: Math.min(30, Math.max(1, Math.round(value))),
@@ -516,7 +514,7 @@ export class TaskForestSettingTab extends PluginSettingTab {
       .setDesc("恢复默认值，不会修改笔记内容。")
       .addButton((button) =>
         button
-          .setWarning()
+          .setClass("mod-warning")
           .setButtonText("重置设置")
           .onClick(() => {
             new ResetSettingsModal(this.app, () => {

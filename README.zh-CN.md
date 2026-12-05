@@ -127,7 +127,7 @@ Obsidian 没有系统级的“首页”配置，因此插件提供等效行为�
 
 ### 从压缩包安装
 
-1. 下载 / 解压 `task-forest-1.0.0.zip`，得到 `task-forest/` 文件夹，里面包含 `main.js`、`manifest.json`、`styles.css`（以及 `LICENSE`）。
+1. 下载 / 解压 `task-forest-1.0.1.zip`，得到 `task-forest/` 文件夹，里面包含 `main.js`、`manifest.json`、`styles.css`（以及 `LICENSE`）。
 2. 把整个文件夹放到你的仓库：
 
    ```text
@@ -154,7 +154,7 @@ npm test            # 68 个单元 / 集成测试
 
 ```bash
 npm run build       # 生成生产版 main.js（无 sourcemap）
-npm run package     # dist/task-forest/ + dist/task-forest-1.0.0.zip
+npm run package     # dist/task-forest/ + dist/task-forest-1.0.1.zip
 ```
 
 发布到 Obsidian 社区目录的步骤见 [PUBLISHING.md](PUBLISHING.md)。

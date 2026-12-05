@@ -77,3 +77,15 @@ globalThis.requestAnimationFrame = raf;
 window.requestAnimationFrame = raf;
 globalThis.cancelAnimationFrame = (id) => clearTimeout(id);
 window.cancelAnimationFrame = (id) => clearTimeout(id);
+
+// Obsidian globals used by src/ui/dom.ts
+globalThis.activeDocument = document;
+globalThis.createEl = (tag, options) => {
+  const node = document.createElement(tag);
+  if (typeof options === "string") node.className = options;
+  else if (options) {
+    if (options.cls) node.className = options.cls;
+    if (options.text !== undefined) node.textContent = String(options.text);
+  }
+  return node;
+};

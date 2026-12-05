@@ -2,7 +2,7 @@ import { build } from "esbuild";
 import { cp, mkdir, readFile, rm } from "node:fs/promises";
 import { execFileSync } from "node:child_process";
 import path from "node:path";
-import builtins from "builtin-modules";
+import { builtinModules } from "node:module";
 
 const root = process.cwd();
 const outDir = path.join(root, "dist");
@@ -13,7 +13,7 @@ await rm(outDir, { recursive: true, force: true });
 await build({
   entryPoints: ["src/main.ts"],
   bundle: true,
-  external: ["obsidian", "electron", ...builtins],
+  external: ["obsidian", "electron", ...builtinModules],
   format: "cjs",
   target: "es2022",
   platform: "browser",

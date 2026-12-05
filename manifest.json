@@ -1,8 +1,8 @@
 {
   "id": "task-forest",
   "name": "Task Forest",
-  "version": "1.0.0",
-  "minAppVersion": "1.6.6",
+  "version": "1.0.1",
+  "minAppVersion": "1.7.2",
   "description": "Collect checkbox tasks from your vault into a tree with states, tags, dates, and people.",
   "author": "Vince",
   "isDesktopOnly": false
