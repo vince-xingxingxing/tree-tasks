@@ -24,10 +24,10 @@
 
 ## 当前状态（2026-12-05）
 
-- 公开仓库已推送：<https://github.com/vince-xingxingxing/tree-tasks>（`main`，commit `958b2e7`）
+- 公开仓库已推送：<https://github.com/vince-xingxingxing/tree-tasks>（`main`，commit `5ec4a82`）
 - GitHub Release `1.1.0` 已发布，附件为 `main.js` / `manifest.json` / `styles.css`：
   <https://github.com/vince-xingxingxing/tree-tasks/releases/tag/1.1.0>
-- 附件与本地构建产物 sha256 一致，tag 指向默认分支 HEAD
+- Release 由 GitHub Actions 构建并带 artifact attestation；附件与本地构建产物 sha256 一致
 - **剩余步骤**：在 [community.obsidian.md](https://community.obsidian.md) 用 Obsidian 账号提交（见第 3 节）
 
 ## 1. 创建公开 GitHub 仓库（已完成）
