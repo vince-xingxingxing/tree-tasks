@@ -1,11 +1,13 @@
 import { setIcon } from "obsidian";
 import type {
   ParsedTask,
+  Recurrence,
   TaskDate,
   TaskStatus,
   TreeNode,
   UrgentMode,
 } from "../types";
+import { recurrenceLabel } from "../recurrence";
 import {
   STATUS_LABELS,
   formatRelativeUpdateShort,
@@ -171,7 +173,7 @@ function renderTokens(
   callbacks: TreeCallbacks,
   now: number,
 ): void {
-  if (task.tokens.length === 0) {
+  if (task.tokens.length === 0 && !task.recurrence) {
     const empty = el("span", "tf-empty-task", parent);
     text(empty, "（空任务）");
     return;
@@ -214,6 +216,15 @@ function renderTokens(
       }
     }
   }
+  if (task.recurrence) renderRecurrence(parent, task.recurrence);
+}
+
+function renderRecurrence(parent: HTMLElement, recurrence: Recurrence): void {
+  const chip = el("span", "tf-chip tf-chip--repeat", parent);
+  chip.title = `重复：${recurrenceLabel(recurrence)}`;
+  const iconEl = el("span", "tf-chip-icon", chip);
+  setIcon(iconEl, "repeat");
+  text(chip, recurrenceLabel(recurrence));
 }
 
 function renderCaret(

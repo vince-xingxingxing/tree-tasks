@@ -11,7 +11,11 @@ import { TaskForestView } from "./view";
 import { TaskForestSettingTab } from "./settings";
 import { TaskScanner } from "./scanner";
 import { normaliseMarkers, parseSettingsFrom, parseTaskLine } from "./parser";
-import { rewriteFileContent, rewriteTaskLine } from "./writeback";
+import {
+  buildNextOccurrenceLine,
+  rewriteFileContent,
+  rewriteTaskLine,
+} from "./writeback";
 import type { TaskForestSettings, TaskStatus } from "./types";
 import {
   DEFAULT_SETTINGS,
@@ -394,16 +398,22 @@ export default class TaskForestPlugin extends Plugin {
     }
     try {
       const content = await this.app.vault.read(file);
+      const writeSettings = {
+        markers: this.settings.markers,
+        stamp: this.settings.stamp,
+      };
+      const spawnNext =
+        this.settings.recurringTasks &&
+        status === "done" &&
+        buildNextOccurrenceLine(task.raw, writeSettings) !== null;
       const next = rewriteFileContent(
         content,
         task.line,
         task.raw,
         status,
-        {
-          markers: this.settings.markers,
-          stamp: this.settings.stamp,
-        },
+        writeSettings,
         new Date(),
+        { spawnNext: this.settings.recurringTasks },
       );
       if (next === null) {
         new Notice("任务内容已变化，已重新读取");
@@ -412,6 +422,7 @@ export default class TaskForestPlugin extends Plugin {
       }
       await this.app.vault.modify(file, next);
       await this.scanner.refreshFile(task.filePath);
+      if (spawnNext) new Notice("任务树：已生成下一次任务");
     } catch (error) {
       console.error("[task-forest] failed to update task", error);
       new Notice("任务树：写入笔记失败，请查看控制台");

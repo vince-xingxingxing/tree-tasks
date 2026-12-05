@@ -8,6 +8,7 @@
 
 - **全库收集**：扫描所有 Markdown 笔记中的 `- [ ]` 任务，保留文件、标题和缩进层级。
 - **四种状态**：待办、进行中、完成、取消；可直接在任务树里勾选或右键切换。
+- **重复任务**：任务行写 `🔁 every week` 之类的规则，完成后自动生成下一次任务。
 - **更新时间**：状态改变时在行尾写入 `🕒 2026-12-05 18:07`，自动替换旧时间戳，并保留 `^block-id`。
 - **树形视图**：文件夹 → 文件 → 标题 → 任务 → 子任务，均可折叠；显示每个节点的未完成 / 总数。
 - **元数据呈现**：标签、`@人物`、日期、`[[双链]]` 会渲染成带颜色的胶囊；逾期任务、今日到期任务有专门标记。
@@ -77,6 +78,28 @@
 
 时间前缀和格式可以在设置中修改，默认是 `🕒` 与 `YYYY-MM-DD HH:mm`。归档判断优先使用这个时间戳；没有时间戳时，会回退到 `✅` / `❌` 日期。
 
+### 重复任务
+
+在任务行里加一条 `🔁 every …` 规则。把任务标记为完成时，已完成的这一行保持不变，并在它的子任务之后写入下一次任务：
+
+```markdown
+- [ ] 浇花 🔁 every week 📅 2026-12-07
+- [ ] 交房租 🔁 every month 📅 2026-01-31
+- [ ] 站会记录 🔁 every monday
+- [ ] 复盘 🔁 每 2 周
+```
+
+支持 `every day`、`every 2 weeks`、`every month`、`every year`、`every monday` … `every sunday`，以及中文写法 `每天 / 每周 / 每月 / 每年 / 每 N 天 / 周 / 月 / 年`。
+
+完成重复任务时：
+
+- 已完成的行保留状态与更新时间戳；
+- 在同级子任务之后插入一条未勾选的新任务，`📅` / `⏳` / `🛫`（或 `due:` / `scheduled:` / `start:`）按规则顺延；
+- 不复制 `✅` / `❌` 完成日期、旧的更新时间戳和 `^block-id`；
+- 月、年规则会落到目标月的最后一天，例如 2026-01-31 加一个月是 2026-02-28。
+
+可以在 设置 → Task Forest → 重复任务 中关闭自动创建；关闭后规则仍会解析，并在任务行右侧显示胶囊。
+
 ## 视图
 
 顶部的分组选择器支持：
@@ -127,7 +150,7 @@ Obsidian 没有系统级的“首页”配置，因此插件提供等效行为�
 
 ### 从压缩包安装
 
-1. 下载 / 解压 `task-forest-1.0.1.zip`，得到 `task-forest/` 文件夹，里面包含 `main.js`、`manifest.json`、`styles.css`（以及 `LICENSE`）。
+1. 下载 / 解压 `task-forest-1.1.0.zip`，得到 `task-forest/` 文件夹，里面包含 `main.js`、`manifest.json`、`styles.css`（以及 `LICENSE`）。
 2. 把整个文件夹放到你的仓库：
 
    ```text
@@ -154,7 +177,7 @@ npm test            # 68 个单元 / 集成测试
 
 ```bash
 npm run build       # 生成生产版 main.js（无 sourcemap）
-npm run package     # dist/task-forest/ + dist/task-forest-1.0.1.zip
+npm run package     # dist/task-forest/ + dist/task-forest-1.1.0.zip
 ```
 
 发布到 Obsidian 社区目录的步骤见 [PUBLISHING.md](PUBLISHING.md)。

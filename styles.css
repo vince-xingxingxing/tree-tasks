@@ -1574,6 +1574,12 @@ button.tf-person:hover {
   border-color: transparent;
 }
 
+.tf-chip--repeat {
+  color: var(--tf-progress);
+  background: color-mix(in srgb, var(--tf-progress) 9%, transparent);
+  border-color: color-mix(in srgb, var(--tf-progress) 20%, transparent);
+}
+
 .tf-link {
   color: var(--text-accent);
   background: color-mix(in srgb, var(--text-accent) 8%, transparent);

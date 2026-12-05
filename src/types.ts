@@ -27,6 +27,19 @@ export interface StampConfig {
 
 export type GroupBy = "folder" | "file" | "person" | "tag" | "status";
 
+export type RecurrenceUnit = "day" | "week" | "month" | "year";
+
+/** A `🔁 every …` rule attached to a task line. */
+export interface Recurrence {
+  /** How many units between occurrences (1–99). */
+  interval: number;
+  unit: RecurrenceUnit;
+  /** 0 = Sunday … 6 = Saturday for "every monday"; undefined for intervals. */
+  weekday?: number;
+  /** Rule text as written after the emoji, e.g. "every 2 weeks". */
+  label: string;
+}
+
 export type UrgentMode = "off" | "due" | "updated" | "both";
 
 export interface TaskForestSettings {
@@ -62,6 +75,8 @@ export interface TaskForestSettings {
   folderPathShade: boolean;
   /** Hex colour for the folder path shade. */
   folderPathColor: string;
+  /** Write the next occurrence when a recurring task is marked done. */
+  recurringTasks: boolean;
 }
 
 export interface HeadingRef {
@@ -125,6 +140,8 @@ export interface ParsedTask {
   updatedAt: number | null;
   updatedLabel: string | null;
   blockId: string | null;
+  /** `🔁 every …` rule, when the line carries one. */
+  recurrence: Recurrence | null;
   headings: HeadingRef[];
   children: ParsedTask[];
   parent: ParsedTask | null;

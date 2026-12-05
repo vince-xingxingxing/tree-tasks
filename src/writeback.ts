@@ -4,10 +4,18 @@ import {
   findStamp,
   markerForStatus,
 } from "./parser";
+import { findRecurrence, shiftDate } from "./recurrence";
 import { pad2 } from "./utils";
 
 /** Prefix-only matcher that lets us replace the character inside `[...]`. */
 const TASK_PREFIX_RE = /^([ \t]*)([-*+]|\d+[.)])([ \t]+)\[([^\]]{1,3})\]/u;
+
+const COMPLETION_EMOJI_RE = /(?:✅|❌)\uFE0F?\s*\d{4}[-/]\d{2}[-/]\d{2}/gu;
+const COMPLETION_LABEL_RE =
+  /(?:done|cancelled|完成|取消)\s*[:：]\s*\d{4}[-/]\d{2}[-/]\d{2}/giu;
+const PLAN_EMOJI_RE = /(📅|⏳|🛫)\uFE0F?\s*(\d{4}[-/]\d{2}[-/]\d{2})/gu;
+const PLAN_LABEL_RE =
+  /(due|scheduled|start|截止|计划|开始)\s*[:：]\s*(\d{4}[-/]\d{2}[-/]\d{2})/giu;
 
 export interface WriteSettings {
   markers: MarkerConfig;
@@ -83,11 +91,82 @@ export function rewriteTaskLine(
   return `${newLead} ${nextBody}${blockSuffix}`;
 }
 
+function leadingWidth(line: string): number {
+  let width = 0;
+  for (const char of line) {
+    if (char === " ") width += 1;
+    else if (char === "\t") width += 4 - (width % 4);
+    else break;
+  }
+  return width;
+}
+
+function shiftedOrOriginal(value: string, recurrence: ReturnType<typeof findRecurrence>): string {
+  if (!recurrence) return value;
+  const shifted = shiftDate(value.replace(/\//gu, "-"), recurrence.recurrence);
+  return shifted ?? value;
+}
+
+/**
+ * Build the next occurrence of a recurring task: same text, unchecked, with
+ * its plan dates moved forward, completion dates and block id dropped.
+ * Returns null when the line has no usable `🔁` rule.
+ */
+export function buildNextOccurrenceLine(
+  raw: string,
+  settings: WriteSettings,
+): string | null {
+  if (!TASK_LINE_RE.test(raw)) return null;
+  const prefix = TASK_PREFIX_RE.exec(raw);
+  if (!prefix) return null;
+
+  const rule = findRecurrence(raw.slice(prefix[0].length));
+  if (!rule) return null;
+
+  let body = raw.slice(prefix[0].length);
+  body = body.replace(/\s+\^[A-Za-z0-9-]+[ \t]*$/u, "");
+
+  let stamp = findStamp(body, settings.stamp.prefix);
+  while (stamp) {
+    body = removeStamp(body, stamp.index, stamp.length);
+    stamp = findStamp(body, settings.stamp.prefix);
+  }
+
+  body = body
+    .replace(COMPLETION_EMOJI_RE, "")
+    .replace(COMPLETION_LABEL_RE, "")
+    .replace(/[ \t]{2,}/gu, " ")
+    .trim();
+
+  body = body.replace(PLAN_EMOJI_RE, (_match, emoji: string, value: string) => {
+    const shifted = shiftedOrOriginal(value, rule);
+    return `${emoji} ${shifted}`;
+  });
+  body = body.replace(
+    PLAN_LABEL_RE,
+    (_match, label: string, value: string) => {
+      const shifted = shiftedOrOriginal(value, rule);
+      return `${label}: ${shifted}`;
+    },
+  );
+
+  const markerStart = prefix[0].length - prefix[4].length - 1;
+  const markerEnd = markerStart + prefix[4].length;
+  const todoLead =
+    prefix[0].slice(0, markerStart) + " " + prefix[0].slice(markerEnd);
+  return `${todoLead} ${body}`.trimEnd();
+}
+
 /**
  * Apply {@link rewriteTaskLine} to one line of a file, preserving the file's
  * newline style. Returns null when the expected source line no longer matches
  * (the note changed underneath us).
  */
+export interface RewriteOptions {
+  /** Insert the next occurrence when a recurring task is marked done. */
+  spawnNext?: boolean;
+}
+
 export function rewriteFileContent(
   content: string,
   lineIndex: number,
@@ -95,6 +174,7 @@ export function rewriteFileContent(
   status: TaskStatus,
   settings: WriteSettings,
   now: Date = new Date(),
+  options: RewriteOptions = {},
 ): string | null {
   const newline = content.includes("\r\n") ? "\r\n" : "\n";
   const lines = content.split(/\r?\n/u);
@@ -102,6 +182,23 @@ export function rewriteFileContent(
   if (lines[lineIndex] !== expectedRaw) return null;
   const nextLine = rewriteTaskLine(lines[lineIndex], status, settings, now);
   if (nextLine === null) return null;
+
+  if (status === "done" && options.spawnNext) {
+    const occurrence = buildNextOccurrenceLine(lines[lineIndex], settings);
+    if (occurrence !== null) {
+      const baseIndent = leadingWidth(lines[lineIndex]);
+      let insertAt = lineIndex + 1;
+      for (let index = lineIndex + 1; index < lines.length; index += 1) {
+        const line = lines[index];
+        if (line.trim() === "") continue;
+        if (leadingWidth(line) > baseIndent) insertAt = index + 1;
+        else break;
+      }
+      const nearby = lines.slice(lineIndex + 1, insertAt + 1);
+      if (!nearby.includes(occurrence)) lines.splice(insertAt, 0, occurrence);
+    }
+  }
+
   lines[lineIndex] = nextLine;
   return lines.join(newline);
 }

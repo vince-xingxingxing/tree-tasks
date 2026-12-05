@@ -67,6 +67,7 @@ export const DEFAULT_SETTINGS: TaskForestSettings = {
   urgentDays: 3,
   folderPathShade: true,
   folderPathColor: "#e8f2ff",
+  recurringTasks: true,
 };
 
 export function emptyCounts(): StatusCounts {

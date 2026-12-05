@@ -3,11 +3,13 @@ import type {
   HeadingRef,
   MarkerConfig,
   ParsedTask,
+  Recurrence,
   TaskDate,
   TaskForestSettings,
   TaskStatus,
   TaskToken,
 } from "./types";
+import { findRecurrence } from "./recurrence";
 import { DEFAULT_MARKERS, escapeRegExp } from "./utils";
 
 /**
@@ -304,6 +306,7 @@ export interface ParsedLine {
   updatedAt: number | null;
   updatedLabel: string | null;
   blockId: string | null;
+  recurrence: Recurrence | null;
 }
 
 export function parseTaskLine(raw: string, settings: ParseSettings): ParsedLine | null {
@@ -331,6 +334,12 @@ export function parseTaskLine(raw: string, settings: ParseSettings): ParsedLine 
   }
 
   body = body.trim();
+  const recurrenceMatch = findRecurrence(body);
+  const recurrence = recurrenceMatch?.recurrence ?? null;
+  if (recurrenceMatch) {
+    body = removeMatch(body, recurrenceMatch.index, recurrenceMatch.length);
+  }
+
   const tokens = tokenize(body, settings.wikilinksAsPeople);
   const tags: string[] = [];
   const people: string[] = [];
@@ -377,6 +386,7 @@ export function parseTaskLine(raw: string, settings: ParseSettings): ParsedLine 
     updatedAt,
     updatedLabel,
     blockId,
+    recurrence,
   };
 }
 
@@ -460,6 +470,7 @@ export function parseContent(
       updatedAt: parsed.updatedAt,
       updatedLabel: parsed.updatedLabel,
       blockId: parsed.blockId,
+      recurrence: parsed.recurrence,
       headings: headingStack.map((headingRef) => ({ ...headingRef })),
       children: [],
       parent: null,

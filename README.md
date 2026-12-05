@@ -8,6 +8,7 @@ Task Forest collects every checkbox task in your vault into a single tree. It un
 
 - **Vault-wide collection**: scans every Markdown note for `- [ ]` tasks and keeps their file, heading and indentation hierarchy.
 - **Four states**: todo, in progress, done and cancelled — switch them from the tree, the context menu or a command.
+- **Recurring tasks**: a `🔁 every week` rule on a task writes the next occurrence when you complete it.
 - **Update timestamps**: when a state changes, `🕒 2026-12-05 18:07` is appended to the line, replacing the previous timestamp and preserving a trailing `^block-id`.
 - **Tree view**: folder → file → heading → task → subtask, all collapsible, with open/total counts on every node.
 - **Metadata rendering**: tags, `@people`, dates and `[[wikilinks]]` become coloured pills; overdue and due-today tasks get their own markers.
@@ -77,6 +78,28 @@ When you change a task's state in the tree, through the context menu or through 
 
 The prefix and format are configurable; the defaults are `🕒` and `YYYY-MM-DD HH:mm`. Archiving uses this timestamp first and falls back to the `✅` / `❌` dates when it is missing.
 
+### Recurring tasks
+
+Add a `🔁 every …` rule to a task line. Completing the task keeps the finished line and writes the next occurrence directly below its subtasks:
+
+```markdown
+- [ ] Water the plants 🔁 every week 📅 2026-12-07
+- [ ] Pay rent 🔁 every month 📅 2026-01-31
+- [ ] Standup notes 🔁 every monday
+- [ ] Weekly review 🔁 每 2 周
+```
+
+Supported rules: `every day`, `every 2 weeks`, `every month`, `every year`, `every monday` … `every sunday`, and the Chinese forms `每天 / 每周 / 每月 / 每年 / 每 N 天 / 周 / 月 / 年`.
+
+When a recurring task is marked done:
+
+- the finished line keeps its state and update stamp;
+- a new unchecked copy is inserted after the task's subtasks, with `📅` / `⏳` / `🛫` (or `due:` / `scheduled:` / `start:`) moved forward by the rule;
+- `✅` / `❌` completion dates, the old update stamp and the `^block-id` are not copied;
+- month and year rules clamp to shorter months, so 2026-01-31 plus one month is 2026-02-28.
+
+Turn it off in Settings → Task Forest → Recurring tasks. The rule is still parsed and shown as a pill on the task row.
+
 ## Views
 
 The group selector at the top supports:
@@ -127,7 +150,7 @@ Open **Settings → Community plugins → Browse**, search for **Task Forest**, 
 
 ### From the zip
 
-1. Download and unzip `task-forest-1.0.1.zip` to get a `task-forest/` folder containing `main.js`, `manifest.json`, `styles.css` and `LICENSE`.
+1. Download and unzip `task-forest-1.1.0.zip` to get a `task-forest/` folder containing `main.js`, `manifest.json`, `styles.css` and `LICENSE`.
 2. Put the folder into your vault:
 
    ```text
@@ -154,7 +177,7 @@ Copy `main.js`, `manifest.json` and `styles.css` into `<vault>/.obsidian/plugins
 
 ```bash
 npm run build       # production main.js, no source map
-npm run package     # dist/task-forest/ + dist/task-forest-1.0.1.zip
+npm run package     # dist/task-forest/ + dist/task-forest-1.1.0.zip
 ```
 
 See [PUBLISHING.md](PUBLISHING.md) for the steps that publish to the community directory.

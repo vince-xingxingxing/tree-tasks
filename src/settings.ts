@@ -413,6 +413,21 @@ export class TaskForestSettingTab extends PluginSettingTab {
       );
 
     this.section(
+      "重复任务",
+      "在任务行里写 🔁 every week 之类的规则；任务被标记为完成时，插件会在它的子任务之后写入下一次任务，日期（📅 ⏳ 🛫）按规则顺延。",
+    );
+    new Setting(containerEl)
+      .setName("完成时自动创建下一次任务")
+      .setDesc("关闭后重复规则仍会解析并显示，但不会自动写入新任务。")
+      .addToggle((toggle) =>
+        toggle
+          .setValue(this.plugin.settings.recurringTasks)
+          .onChange(async (value) => {
+            await this.plugin.updateSettings({ recurringTasks: value });
+          }),
+      );
+
+    this.section(
       "扫描范围",
       "包含与排除可以同时使用：“仅包含”设置后只扫描这些文件夹；排除始终优先。包含列表留空时扫描整个库。",
     );
