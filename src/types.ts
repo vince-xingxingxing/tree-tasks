@@ -77,6 +77,8 @@ export interface TaskForestSettings {
   folderPathColor: string;
   /** Write the next occurrence when a recurring task is marked done. */
   recurringTasks: boolean;
+  /** Vault-relative path of the note that stores scheduled task definitions. */
+  scheduleFile: string;
 }
 
 export interface HeadingRef {

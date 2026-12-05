@@ -2133,3 +2133,79 @@ button.tf-link:hover {
     width: 100%;
   }
 }
+
+/* Scheduled task manager */
+.tf-schedule-modal .tf-schedule-title {
+  margin: 0 0 6px;
+  font-size: 17px;
+}
+
+.tf-schedule-storage {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-muted);
+  font-size: 12.5px;
+}
+
+.tf-schedule-link {
+  font-size: 12px;
+  padding: 1px 8px;
+  box-shadow: none;
+}
+
+.tf-schedule-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 14px 0;
+}
+
+.tf-schedule-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 8px;
+}
+
+.tf-schedule-row-title {
+  font-weight: 600;
+}
+
+.tf-schedule-row-meta {
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.tf-schedule-row-actions {
+  display: flex;
+  gap: 6px;
+  margin-left: auto;
+}
+
+.tf-schedule-action {
+  font-size: 12px;
+  padding: 2px 8px;
+}
+
+.tf-schedule-action.is-danger {
+  color: var(--text-error);
+}
+
+.tf-schedule-empty {
+  color: var(--text-muted);
+  font-size: 12.5px;
+}
+
+.tf-schedule-form {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--background-modifier-border);
+}
+
+.tf-schedule-form-title {
+  margin: 0 0 4px;
+  font-size: 14px;
+}

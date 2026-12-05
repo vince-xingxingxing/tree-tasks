@@ -16,6 +16,7 @@ import {
 } from "./utils";
 import { normaliseMarkers } from "./parser";
 import { clear, el, text } from "./ui/dom";
+import { FileSuggest } from "./ui/file-suggest";
 import { FolderSuggest } from "./ui/folder-suggest";
 
 const MARKER_FIELDS: Array<{
@@ -425,6 +426,37 @@ export class TaskForestSettingTab extends PluginSettingTab {
           .onChange(async (value) => {
             await this.plugin.updateSettings({ recurringTasks: value });
           }),
+      );
+
+    this.section(
+      "定时任务",
+      "选一篇笔记作为定时任务的存储页：每条定义以自己的 every 规则写在笔记的 task-forest 配置块里，到期时插件把任务行写回同一篇笔记。",
+    );
+    new Setting(containerEl)
+      .setName("存储页面")
+      .setDesc("留空即关闭。输入或选择一篇笔记；文件不存在时会在第一次保存时自动创建。")
+      .addText((input) => {
+        input
+          .setPlaceholder("Task Forest/定时任务.md")
+          .setValue(this.plugin.settings.scheduleFile)
+          .onChange(async (value) => {
+            await this.plugin.updateSettings({ scheduleFile: value.trim() });
+          });
+        new FileSuggest(this.app, input.inputEl, (path) => {
+          input.setValue(path);
+          void this.plugin
+            .updateSettings({ scheduleFile: path })
+            .then(() => this.plugin.materialiseSchedules(true));
+        });
+      });
+    new Setting(containerEl)
+      .setName("管理定时任务")
+      .setDesc("创建、编辑、删除定时任务，或立即生成到期任务。")
+      .addButton((button) =>
+        button
+          .setButtonText("打开管理面板")
+          .setCta()
+          .onClick(() => this.plugin.openScheduleManager()),
       );
 
     this.section(

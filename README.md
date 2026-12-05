@@ -8,6 +8,7 @@ Task Forest collects every checkbox task in your vault into a single tree. It un
 
 - **Vault-wide collection**: scans every Markdown note for `- [ ]` tasks and keeps their file, heading and indentation hierarchy.
 - **Four states**: todo, in progress, done and cancelled — switch them from the tree, the context menu or a command.
+- **Scheduled tasks**: pick one note to hold `every …` definitions; due tasks are written back to it automatically.
 - **Recurring tasks**: a `🔁 every week` rule on a task writes the next occurrence when you complete it.
 - **Update timestamps**: when a state changes, `🕒 2026-12-05 18:07` is appended to the line, replacing the previous timestamp and preserving a trailing `^block-id`.
 - **Tree view**: folder → file → heading → task → subtask, all collapsible, with open/total counts on every node.
@@ -100,6 +101,34 @@ When a recurring task is marked done:
 
 Turn it off in Settings → Task Forest → Recurring tasks. The rule is still parsed and shown as a pill on the task row.
 
+## Scheduled tasks
+
+Choose a note under **Settings → Task Forest → Scheduled tasks → Storage page**, or open the manager with the **Manage scheduled tasks** command. The note holds its definitions in a fenced block:
+
+````markdown
+```task-forest
+version: 1
+tasks:
+  - id: s_ab12cd
+    title: Water the plants
+    rule: every week
+    start: 2026-12-01
+    next: 2026-12-08
+    tags:
+      - home
+    people:
+      - Alice
+```
+````
+
+- `rule` uses the same grammar as inline recurring tasks: `every day`, `every 2 weeks`, `every month`, `every monday`, `每 2 周`.
+- `next` is the first occurrence the plugin has not written yet.
+- Create, edit and delete definitions from the manager panel; it edits the block for you and can generate due tasks right away.
+- Due definitions are checked when Obsidian starts, after a rescan (at most once a minute) and on demand. Each one appends a single task line to the storage note, e.g. `- [ ] Water the plants #home @Alice 📅 2026-12-01`, then moves `next` forward.
+- Only the earliest missed occurrence is written, so a long break produces one overdue task instead of a pile.
+- Generated tasks are ordinary tasks: they show up in the tree, and completing them does not create another one — the next date comes from the definition.
+- The note is created on first save if it does not exist yet.
+
 ## Views
 
 The group selector at the top supports:
@@ -150,7 +179,7 @@ Open **Settings → Community plugins → Browse**, search for **Task Forest**, 
 
 ### From the zip
 
-1. Download and unzip `task-forest-1.1.0.zip` to get a `task-forest/` folder containing `main.js`, `manifest.json`, `styles.css` and `LICENSE`.
+1. Download and unzip `task-forest-1.2.0.zip` to get a `task-forest/` folder containing `main.js`, `manifest.json`, `styles.css` and `LICENSE`.
 2. Put the folder into your vault:
 
    ```text
@@ -177,7 +206,7 @@ Copy `main.js`, `manifest.json` and `styles.css` into `<vault>/.obsidian/plugins
 
 ```bash
 npm run build       # production main.js, no source map
-npm run package     # dist/task-forest/ + dist/task-forest-1.1.0.zip
+npm run package     # dist/task-forest/ + dist/task-forest-1.2.0.zip
 ```
 
 See [PUBLISHING.md](PUBLISHING.md) for the steps that publish to the community directory.

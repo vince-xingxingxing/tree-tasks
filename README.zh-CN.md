@@ -8,6 +8,7 @@
 
 - **全库收集**：扫描所有 Markdown 笔记中的 `- [ ]` 任务，保留文件、标题和缩进层级。
 - **四种状态**：待办、进行中、完成、取消；可直接在任务树里勾选或右键切换。
+- **定时任务**：选定一篇笔记存放 `every …` 定义，到期自动把任务写回那篇笔记。
 - **重复任务**：任务行写 `🔁 every week` 之类的规则，完成后自动生成下一次任务。
 - **更新时间**：状态改变时在行尾写入 `🕒 2026-12-05 18:07`，自动替换旧时间戳，并保留 `^block-id`。
 - **树形视图**：文件夹 → 文件 → 标题 → 任务 → 子任务，均可折叠；显示每个节点的未完成 / 总数。
@@ -100,6 +101,34 @@
 
 可以在 设置 → Task Forest → 重复任务 中关闭自动创建；关闭后规则仍会解析，并在任务行右侧显示胶囊。
 
+## 定时任务
+
+在 **设置 → Task Forest → 定时任务 → 存储页面** 选一篇笔记，或者用命令 **管理定时任务** 打开管理面板。这篇笔记用一段配置块保存所有定义：
+
+````markdown
+```task-forest
+version: 1
+tasks:
+  - id: s_ab12cd
+    title: 浇花
+    rule: every week
+    start: 2026-12-01
+    next: 2026-12-08
+    tags:
+      - 生活
+    people:
+      - 张三
+```
+````
+
+- `rule` 与行内重复任务共用同一套语法：`every day`、`every 2 weeks`、`every month`、`every monday`、`每 2 周`。
+- `next` 是插件还没写入的下一次时间。
+- 管理面板可以创建、编辑、删除定义；它会自动改这段配置块，也可以点“立即生成”马上补写到期任务。
+- 检查时机：Obsidian 启动时、重新扫描后（最多每分钟一次）以及手动触发。到期的定义会向存储页追加一条任务行，例如 `- [ ] 浇花 #生活 @张三 📅 2026-12-01`，然后把 `next` 往后推。
+- 只补写最早的一次，所以很久没打开也只会多出一条逾期任务，不会一次堆出一排。
+- 生成出来的是普通任务：会出现在任务树里；完成它不会再生成下一条，下一次时间由定义决定。
+- 存储页不存在时，第一次保存会自动创建。
+
 ## 视图
 
 顶部的分组选择器支持：
@@ -150,7 +179,7 @@ Obsidian 没有系统级的“首页”配置，因此插件提供等效行为�
 
 ### 从压缩包安装
 
-1. 下载 / 解压 `task-forest-1.1.0.zip`，得到 `task-forest/` 文件夹，里面包含 `main.js`、`manifest.json`、`styles.css`（以及 `LICENSE`）。
+1. 下载 / 解压 `task-forest-1.2.0.zip`，得到 `task-forest/` 文件夹，里面包含 `main.js`、`manifest.json`、`styles.css`（以及 `LICENSE`）。
 2. 把整个文件夹放到你的仓库：
 
    ```text
@@ -177,7 +206,7 @@ npm test            # 68 个单元 / 集成测试
 
 ```bash
 npm run build       # 生成生产版 main.js（无 sourcemap）
-npm run package     # dist/task-forest/ + dist/task-forest-1.1.0.zip
+npm run package     # dist/task-forest/ + dist/task-forest-1.2.0.zip
 ```
 
 发布到 Obsidian 社区目录的步骤见 [PUBLISHING.md](PUBLISHING.md)。

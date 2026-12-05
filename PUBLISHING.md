@@ -14,19 +14,19 @@
 
 - 插件 ID：`task-forest`（目录中当前未发现同名 ID）
 - 名称：`Task Forest`
-- 版本：`1.1.0`（SemVer，`x.y.z`）
+- 版本：`1.2.0`（SemVer，`x.y.z`）
 - 最低 Obsidian 版本：`1.7.2`
   - 原因之一：文件夹选择器使用了 `Vault.getAllFolders()`，该 API 自 Obsidian 1.6.6 起提供。
 - `manifest.json`、`README.md`、`LICENSE`、`versions.json` 位于仓库根目录
 - 生产构建命令：`npm run build`
-- 发布包：`npm run package` → `dist/task-forest/` 和 `dist/task-forest-1.1.0.zip`
+- 发布包：`npm run package` → `dist/task-forest/` 和 `dist/task-forest-1.2.0.zip`
 - 插件不联网、不包含广告、遥测或自动更新逻辑
 
 ## 当前状态（2026-12-05）
 
 - 公开仓库已推送：<https://github.com/vince-xingxingxing/tree-tasks>（`main`，commit `5ec4a82`）
-- GitHub Release `1.1.0` 已发布，附件为 `main.js` / `manifest.json` / `styles.css`：
-  <https://github.com/vince-xingxingxing/tree-tasks/releases/tag/1.1.0>
+- GitHub Release `1.2.0` 已发布，附件为 `main.js` / `manifest.json` / `styles.css`：
+  <https://github.com/vince-xingxingxing/tree-tasks/releases/tag/1.2.0>
 - Release 由 GitHub Actions 构建并带 artifact attestation；附件与本地构建产物 sha256 一致
 - **剩余步骤**：在 [community.obsidian.md](https://community.obsidian.md) 用 Obsidian 账号提交（见第 3 节）
 
@@ -61,7 +61,7 @@ styles.css
 
 > `main.js` 在 `.gitignore` 中，不需要提交到源码仓库；它作为 GitHub Release 的附件发布。
 
-## 2. 构建并创建 GitHub Release（已完成，1.1.0）
+## 2. 构建并创建 GitHub Release（已完成，1.2.0）
 
 ```bash
 npm ci
@@ -77,7 +77,7 @@ cmp main.js dist/task-forest/main.js
 
 在 GitHub 仓库中创建 Release：
 
-- **Tag**：`1.1.0`（必须与 `manifest.json` 的 `version` 完全一致，不要写成 `v1.0.0`）
+- **Tag**：`1.2.0`（必须与 `manifest.json` 的 `version` 完全一致，不要写成 `v1.0.0`）
 - **Target**：`main`
 - **Title / Description**：随意填写
 - **附件**：分别上传以下三个文件，不要只上传 zip：
@@ -85,7 +85,7 @@ cmp main.js dist/task-forest/main.js
   - `dist/task-forest/manifest.json`
   - `dist/task-forest/styles.css`
 
-`dist/task-forest-1.1.0.zip` 只适合手动安装，不是社区目录要求的 Release 资产。
+`dist/task-forest-1.2.0.zip` 只适合手动安装，不是社区目录要求的 Release 资产。
 
 ## 3. 提交到社区目录
 
@@ -101,7 +101,7 @@ cmp main.js dist/task-forest/main.js
 
 目录读取的是 **默认分支 HEAD 上的 `manifest.json`**，所以提交前必须确认它已经 commit 并 push。
 
-提交时各个字段直接沿用 `manifest.json`：`Task Forest` / `task-forest` / `1.1.0` / `1.7.2` / 一句话描述。无需另外填写长简介，列表页的摘要取自 `README.md`。
+提交时各个字段直接沿用 `manifest.json`：`Task Forest` / `task-forest` / `1.2.0` / `1.7.2` / 一句话描述。无需另外填写长简介，列表页的摘要取自 `README.md`。
 
 ## 4. 处理审核反馈
 
@@ -141,7 +141,7 @@ cmp main.js dist/task-forest/main.js
 {
   "id": "task-forest",
   "name": "Task Forest",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "minAppVersion": "1.7.2",
   "description": "Collect checkbox tasks from your vault into a tree with states, tags, dates, and people.",
   "author": "Vince",

@@ -18,10 +18,19 @@ import {
 } from "./writeback";
 import type { TaskForestSettings, TaskStatus } from "./types";
 import {
+  findScheduleBlock,
+  materialiseContent,
+  renderScheduleBlock,
+  writeScheduleBlock,
+  type ScheduleDefinition,
+} from "./schedule";
+import { ScheduleModal } from "./ui/schedule-modal";
+import {
   DEFAULT_SETTINGS,
   STATUS_LABELS,
   STAMP_FORMATS,
   STATUS_ORDER,
+  isoToday,
   normaliseFolder,
 } from "./utils";
 
@@ -94,6 +103,10 @@ function mergeSettings(raw: unknown): TaskForestSettings {
     typeof data.folderPathShade === "boolean"
       ? data.folderPathShade
       : DEFAULT_SETTINGS.folderPathShade;
+  const scheduleFile =
+    typeof data.scheduleFile === "string"
+      ? normaliseFolder(data.scheduleFile.trim())
+      : DEFAULT_SETTINGS.scheduleFile;
   const groupBy =
     data.defaultGroupBy === "file" ||
     data.defaultGroupBy === "person" ||
@@ -149,6 +162,7 @@ function mergeSettings(raw: unknown): TaskForestSettings {
     urgentDays,
     folderPathShade,
     folderPathColor,
+    scheduleFile,
   };
 }
 
@@ -156,6 +170,8 @@ export default class TaskForestPlugin extends Plugin {
   declare settings: TaskForestSettings;
   scanner!: TaskScanner;
   private rescanTimer: number | null = null;
+  private materialising = false;
+  private lastMaterialiseAt = 0;
 
   async onload(): Promise<void> {
     await this.loadSettings();
@@ -181,6 +197,7 @@ export default class TaskForestPlugin extends Plugin {
       if (this.settings.openOnStartup) {
         void this.activateView();
       }
+      void this.materialiseSchedules(true);
     });
   }
 
@@ -203,6 +220,14 @@ export default class TaskForestPlugin extends Plugin {
       name: "打开任务树并固定为首页标签",
       callback: () => {
         void this.openHome();
+      },
+    });
+
+    this.addCommand({
+      id: "manage-schedules",
+      name: "管理定时任务",
+      callback: () => {
+        this.openScheduleManager();
       },
     });
 
@@ -379,6 +404,7 @@ export default class TaskForestPlugin extends Plugin {
 
   async rescan(): Promise<void> {
     await this.scanner.rescan();
+    void this.materialiseSchedules();
   }
 
   /** Debounced rescan for settings that feed the parser. */
@@ -427,6 +453,91 @@ export default class TaskForestPlugin extends Plugin {
       console.error("[task-forest] failed to update task", error);
       new Notice("任务树：写入笔记失败，请查看控制台");
     }
+  }
+
+  /** The note that stores scheduled task definitions, when configured. */
+  getScheduleFile(): TFile | null {
+    const path = this.settings.scheduleFile;
+    if (!path) return null;
+    const file = this.app.vault.getAbstractFileByPath(path);
+    return file instanceof TFile ? file : null;
+  }
+
+  /** Create the schedule note on demand so the manager always has a target. */
+  async ensureScheduleFile(): Promise<TFile | null> {
+    const path = this.settings.scheduleFile;
+    if (!path) return null;
+    const existing = this.getScheduleFile();
+    if (existing) return existing;
+    const folder = path.includes("/") ? path.slice(0, path.lastIndexOf("/")) : "";
+    if (folder) {
+      try {
+        await this.app.vault.createFolder(folder);
+      } catch {
+        // Folder already exists.
+      }
+    }
+    try {
+      return await this.app.vault.create(
+        path,
+        `# 定时任务\n\n${renderScheduleBlock([])}\n`,
+      );
+    } catch (error) {
+      console.error("[task-forest] cannot create schedule note", error);
+      new Notice("任务树：无法创建定时任务页面");
+      return null;
+    }
+  }
+
+  async readSchedules(): Promise<ScheduleDefinition[]> {
+    const file = this.getScheduleFile();
+    if (!file) return [];
+    const content = await this.app.vault.read(file);
+    return findScheduleBlock(content)?.definitions ?? [];
+  }
+
+  async saveSchedules(definitions: ScheduleDefinition[]): Promise<void> {
+    const file = await this.ensureScheduleFile();
+    if (!file) {
+      new Notice("任务树：请先在设置里选择定时任务页面");
+      return;
+    }
+    const content = await this.app.vault.read(file);
+    const next = writeScheduleBlock(content, definitions);
+    if (next === content) return;
+    await this.app.vault.modify(file, next);
+    await this.scanner.refreshFile(file.path);
+  }
+
+  /**
+   * Write the tasks that came due since the last check into the schedule note.
+   * Throttled because rescans are frequent; pass `force` for explicit checks.
+   */
+  async materialiseSchedules(force = false): Promise<void> {
+    if (this.materialising) return;
+    const file = this.getScheduleFile();
+    if (!file) return;
+    if (!force && Date.now() - this.lastMaterialiseAt < 60_000) return;
+    this.materialising = true;
+    this.lastMaterialiseAt = Date.now();
+    try {
+      const content = await this.app.vault.read(file);
+      const result = materialiseContent(content, isoToday());
+      if (result.content === content) return;
+      await this.app.vault.modify(file, result.content);
+      if (result.generated.length > 0) {
+        new Notice(`任务树：已生成 ${result.generated.length} 条定时任务`);
+      }
+      await this.scanner.refreshFile(file.path);
+    } catch (error) {
+      console.error("[task-forest] failed to materialise schedules", error);
+    } finally {
+      this.materialising = false;
+    }
+  }
+
+  openScheduleManager(): void {
+    new ScheduleModal(this.app, this).open();
   }
 
   private markdownLeaf(): WorkspaceLeaf {

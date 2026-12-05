@@ -68,6 +68,7 @@ export const DEFAULT_SETTINGS: TaskForestSettings = {
   folderPathShade: true,
   folderPathColor: "#e8f2ff",
   recurringTasks: true,
+  scheduleFile: "",
 };
 
 export function emptyCounts(): StatusCounts {
@@ -101,6 +102,11 @@ export function countTaskTree(task: ParsedTask): StatusCounts {
   };
   walk(task);
   return counts;
+}
+
+/** Local calendar day as `YYYY-MM-DD`. */
+export function isoToday(date: Date = new Date()): string {
+  return `${date.getFullYear()}-${pad2(date.getMonth() + 1)}-${pad2(date.getDate())}`;
 }
 
 export function escapeRegExp(value: string): string {
