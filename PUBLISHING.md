@@ -22,24 +22,31 @@
 - 发布包：`npm run package` → `dist/task-forest/` 和 `dist/task-forest-1.0.0.zip`
 - 插件不联网、不包含广告、遥测或自动更新逻辑
 
-## 1. 创建公开 GitHub 仓库
+## 当前状态（2026-12-05）
 
-在 GitHub 上新建一个 **public** 空仓库，例如：
+- 公开仓库已推送：<https://github.com/vince-xingxingxing/tree-tasks>（`main`，commit `958b2e7`）
+- GitHub Release `1.0.0` 已发布，附件为 `main.js` / `manifest.json` / `styles.css`：
+  <https://github.com/vince-xingxingxing/tree-tasks/releases/tag/1.0.0>
+- 附件与本地构建产物 sha256 一致，tag 指向默认分支 HEAD
+- **剩余步骤**：在 [community.obsidian.md](https://community.obsidian.md) 用 Obsidian 账号提交（见第 3 节）
 
-```text
-https://github.com/<你的用户名>/obsidian-task-forest
-```
+## 1. 创建公开 GitHub 仓库（已完成）
 
-本地项目已初始化并提交（commit `Task Forest 1.0.0`，分支 `main`）。在 GitHub 新建空仓库后，只 add remote 并 push：
+仓库为 **public**：<https://github.com/vince-xingxingxing/tree-tasks>，默认分支 `main`。
+
+首次推送（新仓库为空时）：
 
 ```bash
 cd <本地项目目录>
 
-git remote add origin https://github.com/<你的用户名>/obsidian-task-forest.git
+git remote add origin https://github.com/vince-xingxingxing/tree-tasks.git
 git push -u origin main
 ```
 
-如果仓库名不是 `obsidian-task-forest`，把 URL 中的仓库名换掉即可。
+> 如果 `github.com` 直连超时，可临时走本地代理：
+> `HTTPS_PROXY=http://127.0.0.1:7897 git push -u origin main`
+
+后续更新只需要 `git push`，不需要重建仓库。
 
 仓库根目录至少需要：
 
@@ -54,12 +61,11 @@ styles.css
 
 > `main.js` 在 `.gitignore` 中，不需要提交到源码仓库；它作为 GitHub Release 的附件发布。
 
-## 2. 构建并创建 GitHub Release
+## 2. 构建并创建 GitHub Release（已完成，1.0.0）
 
 ```bash
 npm ci
 npm test
-npm run build
 npm run package
 ```
 
@@ -86,14 +92,16 @@ cmp main.js dist/task-forest/main.js
 1. 打开 [community.obsidian.md](https://community.obsidian.md)，用 Obsidian 账号登录。
 2. 在 Profile 中连接 GitHub 账号（只读权限，用于确认仓库归属）。
 3. 进入 **Plugins → New plugin**。
-4. 填入公开 GitHub 仓库 URL，例如：
+4. 填入公开 GitHub 仓库 URL：
    ```text
-   https://github.com/<你的用户名>/obsidian-task-forest
+   https://github.com/vince-xingxingxing/tree-tasks
    ```
 5. 选择 Owner，阅读并同意 Developer policies，确认后续会继续维护。
 6. 提交，等待自动审核结果。
 
 目录读取的是 **默认分支 HEAD 上的 `manifest.json`**，所以提交前必须确认它已经 commit 并 push。
+
+提交时各个字段直接沿用 `manifest.json`：`Task Forest` / `task-forest` / `1.0.0` / `1.6.6` / 一句话描述。无需另外填写长简介，列表页的摘要取自 `README.md`。
 
 ## 4. 处理审核反馈
 
